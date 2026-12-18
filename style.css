@@ -270,17 +270,20 @@ footer .btn {padding:0 12px}
 }
 
 /* Lead case and two companion studies */
+#additional-projects {margin-top:44px}
 @media(min-width:761px) {
+  .cards.featured {grid-template-columns:repeat(2, minmax(0, 1fr));column-gap:5%}
+  .cards.featured article .cover {height:166px}
   .cards:has(article:nth-child(1):not([hidden])+article:not([hidden])+article:not([hidden])) {
     grid-template-columns:repeat(2,1fr);column-gap:5%;
   }
-  .cards:has(article:nth-child(2):not([hidden])) article:first-child:not([hidden]) {
+  .cards:not(.featured):has(article:nth-child(2):not([hidden])) article:first-child:not([hidden]) {
     display:grid;grid-column:1/-1;grid-template-columns:43% 1fr;column-gap:5%;
     align-items:start;border-bottom:1px solid var(--line);padding-bottom:36px;
   }
-  .cards:has(article:nth-child(2):not([hidden])) article:first-child .cover {grid-row:1/6;height:100%;margin-bottom:0}
+  .cards:not(.featured):has(article:nth-child(2):not([hidden])) article:first-child .cover {grid-row:1/6;height:100%;margin-bottom:0}
   .cards article:nth-child(2) .cover,.cards article:nth-child(3) .cover {height:166px}
-  .cards article:first-child h3 {font-size:clamp(26px,2.4vw,34px)}
+  .cards article:first-child h3,.cards.featured article h3 {font-size:clamp(26px,2.4vw,34px)}
 }
 .cards article:nth-child(3) .cover {background:transparent;border-block:1px solid var(--line);border-radius:0}
 .cards article:nth-child(2) .cover {background:var(--card)}

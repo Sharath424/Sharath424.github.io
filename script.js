@@ -34,17 +34,28 @@ const more = document.querySelector('#more');
 const work = document.querySelector('#work');
 const dialog = document.querySelector('dialog');
 
+const featured = work.querySelector(".cards");
+const additional = document.querySelector("#additional-projects");
+const extraGrid = additional.querySelector(".cards");
+const otherCards = [...extraGrid.children];
+
 function filterProjects(active, expanded = false) {
   for (const button of filters) {
     button.setAttribute('aria-pressed', button === active);
   }
   const all = active === filters[0];
   const matches = cards.filter(card => all || card.dataset.category === active.textContent);
-  const visible = all && !expanded ? matches.slice(0, 3) : matches;
-  cards.forEach(card => card.hidden = !visible.includes(card));
-  work.querySelector('[role=status]').textContent = visible.length + ' of ' + matches.length + ' projects';
+  // Category searches include every case, even when More Projects is collapsed.
+  const target = all ? extraGrid : featured;
+  if (otherCards[0].parentElement !== target) target.append(...otherCards);
+  featured.classList.toggle('featured', all);
+  additional.hidden = !expanded;
+  work.querySelector('h2').textContent = all ? 'Featured Projects' : active.textContent + ' Projects';
+  cards.forEach(card => card.hidden = !matches.includes(card));
+  const count = all && !expanded ? featured.children.length : matches.length;
+  work.querySelector('[role=status]').textContent = count + ' of ' + matches.length + ' projects';
   more.hidden = !all;
-  more.textContent = expanded ? 'Show Less' : 'View All 11 Projects';
+  more.textContent = expanded ? 'Show Less' : 'More Projects (' + otherCards.length + ')';
   more.setAttribute('aria-expanded', expanded);
   highlight();
 }
@@ -53,7 +64,7 @@ filters.forEach(button => button.onclick = () => filterProjects(button));
 more.onclick = () => {
   const expand = more.getAttribute('aria-expanded') !== 'true';
   filterProjects(filters[0], expand);
-  if (expand) cards[3].querySelector('button').focus();
+  if (expand) otherCards[0].querySelector('button').focus();
   else {
     filters[0].focus({preventScroll:true});
     work.scrollIntoView();
@@ -69,6 +80,8 @@ function openProject(card, trigger) {
     const copy = selector => card.querySelector(selector).cloneNode(true);
     dialog.querySelector('div').replaceChildren(copy('small'), title,
       card.querySelector('template').content.cloneNode(true), copy('.tags'));
+    const stack = dialog.querySelector('[data-stack]');
+    if (stack) stack.after(dialog.querySelector('.tags'));
     title.tabIndex = -1;
     opener = trigger;
     dialog.showModal();
